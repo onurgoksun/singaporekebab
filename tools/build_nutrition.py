@@ -227,31 +227,37 @@ var st = document.createElement("style"); st.textContent = css; document.head.ap
 var dlg = document.createElement("dialog"); dlg.className = "nu-dlg"; dlg.setAttribute("aria-labelledby", "nuTitle");
 document.body.appendChild(dlg);
 dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
-var curId, curName, curOpt;
+var curId, curName, curOpt, singleOption;
+var kitchenNote = '<p class="nu-f">Values are estimates calculated from our typical recipe and portion weights, and can vary from portion to portion. Our kitchen also handles gluten, milk, egg, sesame, nuts and soy, so traces are possible. If you have an allergy, tell us before you order.</p>';
 function fmt(v, u){ return (u ? v.toFixed(1) : String(v)) + (u || ""); }
 function body(){
-  var d = D[curId], e = d.o[curOpt], names = Object.keys(d.o), h = "";
+  var d = D[curId], e = d && Object.prototype.hasOwnProperty.call(d.o, curOpt) ? d.o[curOpt] : null, h = "";
   h += '<div class="nu-in"><div class="nu-h"><h3 id="nuTitle">' + esc(curName) + '</h3><button type="button" class="nu-x" aria-label="Close" data-x>&times;</button></div>';
-  h += '<p class="nu-d">' + esc(d.d) + '</p>';
-  if (names.length > 1) h += '<div class="nu-tabs" role="group" aria-label="Option">' + names.map(function(n){ return '<button type="button" data-o="' + esc(n) + '" aria-pressed="' + (n === curOpt) + '">' + esc(n) + '</button>'; }).join("") + '</div>';
-  if (e.ing.length){
-    h += '<p class="nu-k">Ingredients</p><table class="nu-t"><tbody>' + e.ing.map(function(r){ return '<tr><td>' + esc(r[0]) + '</td><td>' + r[1] + ' g</td></tr>'; }).join("") + '<tr><td><b>Portion</b></td><td><b>about ' + e.w + ' g</b></td></tr></tbody></table>';
+  if (!e){
+    h += '<p class="nu-al">Ingredient and allergen information is unavailable for this option. Please confirm with the kitchen before ordering.</p>';
+  } else {
+    var names = Object.keys(d.o);
+    h += '<p class="nu-d">' + esc(d.d) + '</p>';
+    if (!singleOption && names.length > 1) h += '<div class="nu-tabs" role="group" aria-label="Option">' + names.map(function(n){ return '<button type="button" data-o="' + esc(n) + '" aria-pressed="' + (n === curOpt) + '">' + esc(n) + '</button>'; }).join("") + '</div>';
+    if (e.ing.length){
+      h += '<p class="nu-k">Ingredients</p><table class="nu-t"><tbody>' + e.ing.map(function(r){ return '<tr><td>' + esc(r[0]) + '</td><td>' + r[1] + ' g</td></tr>'; }).join("") + '<tr><td><b>Portion</b></td><td><b>about ' + e.w + ' g</b></td></tr></tbody></table>';
+    }
+    if (e.n){
+      var n = e.n, p = e.h;
+      h += '<p class="nu-k">Nutrition (estimated)</p><table class="nu-t"><thead><tr><th></th><th>Per portion</th><th>Per 100 g</th></tr></thead><tbody>'
+        + '<tr class="kc"><td>Energy</td><td>' + n[0] + ' kcal</td><td>' + p[0] + ' kcal</td></tr>'
+        + '<tr><td>Protein</td><td>' + fmt(n[1], " g") + '</td><td>' + fmt(p[1], " g") + '</td></tr>'
+        + '<tr><td>Carbohydrate</td><td>' + fmt(n[2], " g") + '</td><td>' + fmt(p[2], " g") + '</td></tr>'
+        + '<tr class="sub"><td>of which sugars</td><td>' + fmt(n[3], " g") + '</td><td>' + fmt(p[3], " g") + '</td></tr>'
+        + '<tr><td>Fat</td><td>' + fmt(n[4], " g") + '</td><td>' + fmt(p[4], " g") + '</td></tr>'
+        + '<tr class="sub"><td>of which saturated</td><td>' + fmt(n[5], " g") + '</td><td>' + fmt(p[5], " g") + '</td></tr>'
+        + '<tr><td>Fibre</td><td>' + fmt(n[6], " g") + '</td><td>' + fmt(p[6], " g") + '</td></tr>'
+        + '<tr><td>Salt</td><td>' + fmt(n[7], " g") + '</td><td>' + fmt(p[7], " g") + '</td></tr></tbody></table>';
+      h += '<p class="nu-k">Allergens</p><p class="nu-al">' + (e.al.length ? "Contains: " + e.al.map(function(a){ return AL[a]; }).join(", ") + "." : "No major allergens in this recipe.") + '</p>';
+    }
+    if (e.note) h += '<p class="nu-f" style="font-size:14px;color:#1F1B17">' + esc(e.note) + '</p>';
   }
-  if (e.n){
-    var n = e.n, p = e.h;
-    h += '<p class="nu-k">Nutrition (estimated)</p><table class="nu-t"><thead><tr><th></th><th>Per portion</th><th>Per 100 g</th></tr></thead><tbody>'
-      + '<tr class="kc"><td>Energy</td><td>' + n[0] + ' kcal</td><td>' + p[0] + ' kcal</td></tr>'
-      + '<tr><td>Protein</td><td>' + fmt(n[1], " g") + '</td><td>' + fmt(p[1], " g") + '</td></tr>'
-      + '<tr><td>Carbohydrate</td><td>' + fmt(n[2], " g") + '</td><td>' + fmt(p[2], " g") + '</td></tr>'
-      + '<tr class="sub"><td>of which sugars</td><td>' + fmt(n[3], " g") + '</td><td>' + fmt(p[3], " g") + '</td></tr>'
-      + '<tr><td>Fat</td><td>' + fmt(n[4], " g") + '</td><td>' + fmt(p[4], " g") + '</td></tr>'
-      + '<tr class="sub"><td>of which saturated</td><td>' + fmt(n[5], " g") + '</td><td>' + fmt(p[5], " g") + '</td></tr>'
-      + '<tr><td>Fibre</td><td>' + fmt(n[6], " g") + '</td><td>' + fmt(p[6], " g") + '</td></tr>'
-      + '<tr><td>Salt</td><td>' + fmt(n[7], " g") + '</td><td>' + fmt(p[7], " g") + '</td></tr></tbody></table>';
-    h += '<p class="nu-k">Allergens</p><p class="nu-al">' + (e.al.length ? "Contains: " + e.al.map(function(a){ return AL[a]; }).join(", ") + "." : "No major allergens in this recipe.") + '</p>';
-  }
-  if (e.note) h += '<p class="nu-f" style="font-size:14px;color:#1F1B17">' + esc(e.note) + '</p>';
-  h += '<p class="nu-f">Values are estimates calculated from our typical recipe and portion weights, and can vary from portion to portion. Our kitchen also handles gluten, milk, egg, sesame, nuts and soy, so traces are possible. If you have an allergy, tell us before you order.</p></div>';
+  h += kitchenNote + '</div>';
   dlg.innerHTML = h;
   dlg.querySelector("[data-x]").onclick = function(){ dlg.close(); };
   dlg.querySelectorAll("[data-o]").forEach(function(b){ b.onclick = function(){ curOpt = b.dataset.o; body(); }; });
@@ -260,8 +266,14 @@ window.SKNutri = {
   has: function(id){ return !!D[id]; },
   open: function(id, name, opt){
     if (!D[id]) return;
-    curId = id; curName = name; var names = Object.keys(D[id].o);
+    curId = id; curName = name; singleOption = false; var names = Object.keys(D[id].o);
     curOpt = names.indexOf(norm(opt || "")) > -1 ? norm(opt) : names[0];
+    body();
+    if (!dlg.open) dlg.showModal();
+  },
+  // Planner requests a specific order option. Never substitute another recipe.
+  openOption: function(id, name, opt){
+    curId = id; curName = name; curOpt = norm(opt); singleOption = true;
     body();
     if (!dlg.open) dlg.showModal();
   }

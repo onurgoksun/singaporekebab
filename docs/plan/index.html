@@ -120,6 +120,8 @@ main{flex:1;display:grid;place-items:center;padding:32px 16px 48px}
 .opt:last-child{border-bottom:0}
 .opt .on{display:grid;font-weight:600;font-size:15px}
 .opt .on small{font-weight:500;font-size:13px;color:var(--sand)}
+.opt .nu-link{justify-self:start;text-align:left;margin-top:3px;color:var(--cream)}
+.opt .nu-link:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 .qty{display:flex;align-items:center;gap:6px;margin-left:auto}
 .qty button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line-2);font-size:20px;font-weight:700;display:grid;place-items:center;line-height:1}
 .qty button:hover{border-color:var(--amber);color:var(--amber-ink)}
@@ -349,7 +351,7 @@ input[type=date]{color-scheme:light}
   </dialog>
 </main>
 
-<script src="../assets/nutrition.js?v=20261029b"></script>
+<script src="../assets/nutrition.js?v=20261128a"></script>
 <script>
 var WHATSAPP_NUMBER = "6596352294";
 var TOTAL = 7, cur = 1;
@@ -450,13 +452,15 @@ function renderMenu(){
         + '<span class="badge" data-badge>Add</span></button>'
         + '<div class="mi-opts" id="o-'+d.id+'"'+(open ? '' : ' hidden')+'>' + vis.map(function(x){
             var k = d.id + "|" + x.i, label = esc(lineName(d, x.o));
-            return '<div class="opt"><span class="on">'+esc(x.o[0])+'<small>'+(x.o[1] == null ? "Price on request" : money(x.o[1]) + " each")+'</small></span>'
+            return '<div class="opt"><div class="on">'+esc(x.o[0])+'<small>'+(x.o[1] == null ? "Price on request" : money(x.o[1]) + " each")+'</small>'
+              + (window.SKNutri && SKNutri.openOption ? '<button type="button" class="nu-link" data-info="'+k+'" aria-label="Ingredients &amp; nutrition for '+label+'">Ingredients &amp; nutrition</button>' : '')
+              + '</div>'
               + '<span class="qty">'
               + (c.cat === "mains" ? '<button type="button" class="fill" data-fill="'+k+'" hidden></button>' : '')
               + '<button type="button" data-dec="'+k+'" aria-label="One less '+label+'">&minus;</button>'
               + '<input type="number" min="0" max="2000" inputmode="numeric" value="0" data-q="'+k+'" aria-label="'+label+', quantity">'
               + '<button type="button" data-inc="'+k+'" aria-label="One more '+label+'">+</button></span></div>';
-          }).join("") + (window.SKNutri && SKNutri.has(d.id) ? '<p style="padding:6px 0 4px"><button type="button" class="nu-link" data-info="'+d.id+'">Ingredients &amp; nutrition</button></p>' : '') + '</div></div>';
+          }).join("") + '</div></div>';
     }).join("") + '</div>';
   });
   document.getElementById("menuBox").innerHTML = html;
@@ -504,7 +508,11 @@ function setQ(k, n){
   var box = document.getElementById("menuBox");
   box.addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.info){ var dd = DISH[b.dataset.info]; SKNutri.open(dd.id, dd.name); return; }
+    if (b.dataset.info){
+      var k = b.dataset.info.split("|"), dd = DISH[k[0]], opt = dd && dd.opts[+k[1]];
+      if (opt) SKNutri.openOption(dd.id, lineName(dd, opt), opt[0]);
+      return;
+    }
     if (b.classList.contains("mi-head")){
       var o = document.getElementById(b.getAttribute("aria-controls")), open = o.hidden;
       o.hidden = !open; b.setAttribute("aria-expanded", open ? "true" : "false"); updateMenu(); return;
