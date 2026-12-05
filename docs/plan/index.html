@@ -256,7 +256,7 @@ input[type=date]{color-scheme:light}
     <section class="step" data-step="3" aria-labelledby="s3">
       <h2 class="display" id="s3">How should we serve it?</h2>
       <p class="help">Pick the style that fits your event.</p>
-      <div class="choices" data-single="service" data-auto>
+      <div class="choices" data-single="service">
         <button class="choice" data-v="Live kebab carving"><img src="https://images.pexels.com/photos/25067333/pexels-photo-25067333.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=160&amp;h=160&amp;fit=crop" width="76" height="76" alt=""><span class="t"><b>Live kebab carving</b><span>Our chef carves at your venue, made to order.</span></span><span class="rd" aria-hidden="true"></span></button>
         <button class="choice" data-v="Buffet trays"><img src="https://images.pexels.com/photos/2291367/pexels-photo-2291367.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=160&amp;h=160&amp;fit=crop" width="76" height="76" alt=""><span class="t"><b>Buffet trays</b><span>Delivered hot, laid out for sharing.</span></span><span class="rd" aria-hidden="true"></span></button>
         <button class="choice" data-v="Individual meal boxes"><img src="https://images.pexels.com/photos/8102212/pexels-photo-8102212.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=160&amp;h=160&amp;fit=crop" width="76" height="76" alt=""><span class="t"><b>Meal boxes</b><span>One box per person, easy for offices.</span></span><span class="rd" aria-hidden="true"></span></button>
@@ -615,7 +615,6 @@ document.querySelectorAll("[data-single]").forEach(function(g){
     var b = e.target.closest("button"); if (!b) return;
     g.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
     state[g.dataset.single] = b.dataset.v;
-    if (g.hasAttribute("data-auto")) setTimeout(function(){ show(cur + 1); }, 180);
   });
 });
 // Multi-choice groups
